@@ -57,7 +57,7 @@ type AdminRoute = {
 
 type AppRoute = BrowseRoute | WatchRoute | AdminRoute;
 
-type CatalogSortMode = "alphabetical" | "runtime";
+type CatalogSortMode = "alphabetical" | "runtime" | "filedate";
 
 const DEFAULT_PAGE_SIZE = 12;
 const DEFAULT_SORT_MODE: CatalogSortMode = "alphabetical";
@@ -126,7 +126,9 @@ const getRouteFromLocation = (): AppRoute => {
   const sortParam = params.get("sort");
   const tagsParam = params.get("tags") ?? "";
   const sort: CatalogSortMode =
-    sortParam === "runtime" ? "runtime" : DEFAULT_SORT_MODE;
+    sortParam === "runtime" || sortParam === "filedate"
+      ? sortParam
+      : DEFAULT_SORT_MODE;
   return {
     kind: "browse",
     page: readPositiveNumber(params.get("page"), 1),
@@ -515,6 +517,7 @@ const App = () => {
         >
           <option value="alphabetical">Alphabetical</option>
           <option value="runtime">Runtime (longest first)</option>
+          <option value="filedate">File date (newest first)</option>
         </select>
         <label htmlFor="catalog-page-size">Show</label>
         <input

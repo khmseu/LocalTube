@@ -42,6 +42,8 @@ are not followed. The watch page shows the full file path below the video tags.
 The video detail API adds `fullPath` as an absolute path; its existing `path`
 field remains relative to the configured root. An older backend without
 `fullPath` displays "File path unavailable" in the newer frontend.
+The catalog can be sorted alphabetically, by runtime (longest first), or by file
+date (newest first, based on the file's modification time).
 
 If optional variables are unset, runtime defaults are:
 

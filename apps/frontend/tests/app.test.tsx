@@ -513,16 +513,16 @@ describe("phase 4 frontend integration", () => {
 
     await screen.findByRole("heading", { name: "Sort One" });
     fireEvent.change(screen.getByLabelText("Sort by"), {
-      target: { value: "runtime" },
+      target: { value: "filedate" },
     });
 
     await waitFor(() => {
       expect(window.location.search).toContain("page=1");
-      expect(window.location.search).toContain("sort=runtime");
+      expect(window.location.search).toContain("sort=filedate");
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "/api/videos?page=1&pageSize=2&q=&sort=runtime",
+      "/api/videos?page=1&pageSize=2&q=&sort=filedate",
       expect.anything(),
     );
   });

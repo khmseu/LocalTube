@@ -18,6 +18,7 @@ This is the chronological project context; the current view is in [Wissensstand]
 | SRC-004 | [Multi-root plan](../plans/localtube-multi-root-video-sources-plan.md) | Existing plan notes that the scanner was already recursive; earlier discussions unavailable. |
 | SRC-005 | [App.tsx](../apps/frontend/src/App.tsx), [App.css](../apps/frontend/src/App.css), [frontend tests](../apps/frontend/tests/app.test.tsx), [server.ts](../apps/backend/src/server.ts), [backend tests](../apps/backend/tests/server.test.ts) | Relevant watch page, detail API and tests inspected and updated 2026-12-21. |
 | SRC-006 | [App.tsx](../apps/frontend/src/App.tsx), [server.ts](../apps/backend/src/server.ts), current conversation | Audio playback diagnosis on 2026-12-21. Three sample streams were probed over HTTP; browser/system audio output was not verified. |
+| SRC-007 | [App.tsx](../apps/frontend/src/App.tsx), [server.ts](../apps/backend/src/server.ts), backend/frontend tests, [README.md](../README.md) | Catalog sorting implementation and targeted verification on 2026-12-21. |
 
 ## Entries
 
@@ -99,3 +100,14 @@ The frontend integration suite passed 19 tests, including positive VS Code/Insid
 The user asked why the watch page reports an unavailable file path when the video itself plays. A live request for the current video returned a relative `path` but no `fullPath`, while a byte-range stream request succeeded. The stream can resolve its file server-side without sending the full path in the detail response. The current backend source returns `fullPath`, but the inspected compiled backend detail handler does not; the running API therefore behaves like the older build. The frontend shows its intended compatibility fallback when `fullPath` is missing.
 
 The previous turn rebuilt only the frontend. Rebuilding and restarting the backend should apply the source change, but this was not performed or verified during this question-only turn. The user should reload the page and verify the full path after restart.
+
+### KP-006 - Sort catalog by file date
+
+- Documented and event date: 2026-12-21.
+- Capture: current conversation, source inspection, implementation and tests.
+- Sources: SRC-007.
+- Related: REQ-005, DEC-004.
+
+The user requested an option to sort by file date. The catalog already indexes each file's modification time as `mtime_ms`. The sort selector and API now support `sort=filedate`, ordered newest first by that timestamp, with title and relative path as deterministic tie-breakers. The choice of newest-first direction is an implementation interpretation; the request did not specify direction.
+
+The backend catalog ordering test verifies newest-first order and stable ordering for equal timestamps; the frontend test verifies selecting the option updates the query and resets pagination. Backend tests (27), frontend tests (19; Node 26 web-storage flag disabled), and workspace typecheck passed. `git diff --check` passed.

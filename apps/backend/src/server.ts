@@ -65,7 +65,7 @@ type BuildServerOptions = {
   runMediaCommand?: MediaCommandRunner;
 };
 
-type CatalogSortMode = "alphabetical" | "runtime";
+type CatalogSortMode = "alphabetical" | "runtime" | "filedate";
 
 type ConfigValidationOptions = {
   videoRootDirs?: string[];
@@ -306,6 +306,9 @@ const parsePositiveInt = (value: string | undefined, fallback: number) => {
 const parseCatalogSortMode = (value: string | undefined): CatalogSortMode => {
   if (value === "runtime") {
     return "runtime";
+  }
+  if (value === "filedate") {
+    return "filedate";
   }
 
   return "alphabetical";
@@ -894,7 +897,9 @@ export const buildServer = (options: BuildServerOptions = {}) => {
     const orderByClause =
       sortMode === "runtime"
         ? "ORDER BY duration_seconds IS NULL ASC, duration_seconds DESC, title ASC, relative_path ASC"
-        : "ORDER BY title ASC, relative_path ASC";
+        : sortMode === "filedate"
+          ? "ORDER BY mtime_ms DESC, title ASC, relative_path ASC"
+          : "ORDER BY title ASC, relative_path ASC";
 
     const totalRow = db
       .prepare(`SELECT COUNT(*) as total FROM videos ${whereClause}`)

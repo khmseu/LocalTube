@@ -33,6 +33,8 @@ LocalTube is a local video catalog and playback application. Its README describe
 | OBS-001 | Three sampled streams (the screenshot match and two other catalog entries) contain H.264 video and AAC stereo audio. The watch player is not marked muted; the backend serves the source bytes without transcoding. This does not establish that the user's browser or system is outputting audio. | Verified, limited sample | Diagnostic finding; cause unresolved | `App.tsx`, `server.ts`; KP-003 |
 | REQ-004 | Warn on video watch pages when using VS Code's internal browser, because the user suspects it does not support audio tracks. | User statement | Requested | Current conversation; KP-004 |
 | DEC-003 | Show a conditional, non-definitive audio warning and suggest opening the page in a regular browser. Detection uses the VS Code/Electron user-agent. | Implemented | Implementation choice | `App.tsx`, `README.md`; KP-004 |
+| REQ-005 | Add a file-date sorting option to the catalog. | User statement | Requested | Current conversation; KP-006 |
+| DEC-004 | Interpret file date as indexed file modification time and sort newest first, with title and relative-path tie-breakers. | Implemented and tested | Implementation choice; direction not explicitly specified | `App.tsx`, `server.ts`; KP-006 |
 
 ## Open questions and risks
 
@@ -46,10 +48,12 @@ LocalTube is a local video catalog and playback application. Its README describe
 - Verified 2026-12-21: the existing scan and multi-root rescan tests passed (2 tests). Both use one nested directory level.
 - Documentation now states recursion and symlink behavior. Deeper nesting and symlink handling were inspected in code, not independently tested this turn.
 - The watch page displays `fullPath` after tags; the detail API resolves each stored root and relative path to an absolute path. Existing `path` is unchanged. The added response field is backward-compatible for clients ignoring unknown fields; the newer UI displays an explicit unavailable message with an older backend.
+- REQ-005: Add file-date sorting to the catalog. Implemented as newest-first using indexed file modification time (`mtime_ms`), with title and relative path tie-breakers. The direction was not specified by the user; this implementation choice is recorded under KP-006.
 - Verified 2026-12-21: the targeted backend multi-root detail test, two frontend path/fallback tests, and workspace typecheck passed. Frontend tests used `NODE_OPTIONS=--no-experimental-webstorage` for Node 26 compatibility. No visual browser check was performed.
 - Verified 2026-12-21: the watch `<video>` has controls and no `muted` attribute; only browse previews are muted. The backend stream route sends the original file bytes with extension-based content type and byte-range support. `ffprobe` over the running HTTP stream found H.264 video plus AAC, 44.1 kHz, stereo audio in three sampled files. This is not a test of audible output on the user's device. Browser automation could not launch because the configured Chrome binary was unavailable.
 - Verified 2026-12-21: the actual integrated browser user-agent included `Code/1.151.1` and `Electron/43.8.13`; the rebuilt watch page displayed the warning there. Four mocked user-agent cases, all 19 frontend integration tests, frontend typecheck, and frontend production build passed. An actual external-browser playback comparison was not performed. User-agent matching is heuristic and can miss future variants.
 - Verified 2026-12-21: for the currently viewed video, the running detail API returned `path` but no `fullPath`, while a range request to the stream succeeded. The compiled backend detail handler also lacks `fullPath`, unlike the current source. No backend rebuild or restart was performed in this diagnostic turn (KP-005).
+- Verified 2026-12-21: file-date sorting is available through the browse selector and API query parameter. Backend ordering tests, frontend selector/query tests, and workspace typecheck passed (KP-006).
 
 ## Next steps
 
@@ -57,4 +61,4 @@ For REQ-002, rebuild and restart the running backend, then reload a watch page a
 
 ## Resumption
 
-Read project instructions, this knowledge view, and [KP-001](./Kontextprotokoll.md#kp-001---recursive-video-roots); check source claims before relying on them.
+Read project instructions, this knowledge view, and relevant entries in [Kontextprotokoll](./Kontextprotokoll.md), including [KP-006](./Kontextprotokoll.md#kp-006---sort-catalog-by-file-date); check source claims before relying on them.
