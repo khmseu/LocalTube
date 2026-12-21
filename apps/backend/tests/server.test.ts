@@ -1,6 +1,6 @@
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { afterEach, describe, expect, it, vi, beforeAll } from "vitest";
 import { openDatabase } from "../src/db.js";
 import {
@@ -245,7 +245,7 @@ describe("phase 2 indexing and catalog APIs", () => {
     await writeVideo(rootDirTwo, "shared/movie.mp4", "video-two");
 
     const app = buildServer({
-      videoRootDirs: [rootDirOne, rootDirTwo],
+      videoRootDirs: [rootDirOne, relative(process.cwd(), rootDirTwo)],
       sqlitePath: join(rootDirOne, "catalog.db"),
     });
 
@@ -267,6 +267,25 @@ describe("phase 2 indexing and catalog APIs", () => {
     expect(listResponse.statusCode).toBe(200);
     expect(listResponse.json().total).toBe(2);
     expect(listResponse.json().items).toHaveLength(2);
+
+    const detailPaths = await Promise.all(
+      listResponse.json().items.map(async (item: { id: string }) => {
+        const response = await app.inject({
+          method: "GET",
+          url: `/api/videos/${item.id}`,
+          remoteAddress: "127.0.0.1",
+        });
+        expect(response.statusCode).toBe(200);
+        expect(response.json().path).toBe("shared/movie.mp4");
+        return response.json().fullPath;
+      }),
+    );
+    expect(detailPaths).toEqual(
+      expect.arrayContaining([
+        join(rootDirOne, "shared/movie.mp4"),
+        join(rootDirTwo, "shared/movie.mp4"),
+      ]),
+    );
   });
 
   it("returns configured roots with per-root video counts", async () => {

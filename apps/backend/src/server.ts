@@ -928,7 +928,7 @@ export const buildServer = (options: BuildServerOptions = {}) => {
     const row = db
       .prepare(
         `
-          SELECT id, relative_path, title, mtime_ms, size_bytes, duration_seconds, width, height, codec_name, format_name, created_at, updated_at, last_indexed_at
+          SELECT id, source_root, relative_path, title, mtime_ms, size_bytes, duration_seconds, width, height, codec_name, format_name, created_at, updated_at, last_indexed_at
           FROM videos
           WHERE id = ?
         `,
@@ -939,7 +939,10 @@ export const buildServer = (options: BuildServerOptions = {}) => {
       return reply.code(404).send({ error: "Video not found" });
     }
 
-    return rowToVideo(row, getVideoTagsById(db, row.id));
+    return {
+      ...rowToVideo(row, getVideoTagsById(db, row.id)),
+      fullPath: resolve(row.source_root, row.relative_path),
+    };
   });
 
   app.get("/api/videos/:id/tags", async (request, reply) => {

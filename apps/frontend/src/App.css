@@ -360,6 +360,14 @@ main {
   min-height: 0;
 }
 
+.watch-file-path {
+  margin: auto 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .tag-editor {
   display: grid;
   gap: 0.75rem;

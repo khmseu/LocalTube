@@ -717,6 +717,7 @@ describe("phase 4 frontend integration", () => {
           id: "video-1",
           title: "Watch Me",
           path: "watch-me.mp4",
+          fullPath: "/media/videos/nested/watch-me.mp4",
           sizeBytes: 123,
           mtimeMs: 100,
           durationSeconds: 120,
@@ -745,6 +746,31 @@ describe("phase 4 frontend integration", () => {
 
     const video = await screen.findByLabelText("Video player");
     expect(video).toHaveAttribute("src", "/api/videos/video-1/stream");
+    expect(screen.getByText("File path: /media/videos/nested/watch-me.mp4")).toBeInTheDocument();
+  });
+
+  it("reports when an older backend does not provide the full file path", async () => {
+    window.history.pushState({}, "", "/watch/video-old");
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/api/videos/video-old")) {
+        return jsonResponse({
+          id: "video-old",
+          title: "Old video",
+          path: "old.mp4",
+          durationSeconds: null,
+          tags: [],
+        });
+      }
+      if (url.endsWith("/api/videos/video-old/resume")) {
+        return jsonResponse({ videoId: "video-old", positionSeconds: 0, updatedAt: null });
+      }
+      return jsonResponse({ error: "Unexpected request" }, { status: 404 });
+    }));
+
+    render(<App />);
+
+    expect(await screen.findByText("File path unavailable.")).toBeInTheDocument();
   });
 
   it("resume posted on playback updates", async () => {

@@ -10,6 +10,7 @@ type VideoItem = {
   id: string;
   title: string;
   path: string;
+  fullPath?: string;
   durationSeconds: number | null;
   tags: string[];
 };
@@ -839,6 +840,11 @@ const App = () => {
                 </form>
               </div>
             </section>
+            <p className="watch-file-path">
+              {typeof watchVideo.fullPath === "string" && watchVideo.fullPath.length > 0
+                ? `File path: ${watchVideo.fullPath}`
+                : "File path unavailable."}
+            </p>
           </>
         )}
       </section>
