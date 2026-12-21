@@ -749,6 +749,42 @@ describe("phase 4 frontend integration", () => {
     expect(screen.getByText("File path: /media/videos/nested/watch-me.mp4")).toBeInTheDocument();
   });
 
+  it.each([
+    ["VS Code", "Mozilla/5.0 Code/1.151.1 Chrome/150.0 Electron/43.8.13 Safari/537.36", true],
+    ["VS Code Insiders", "Mozilla/5.0 Code - Insiders/1.151.1 Chrome/150.0 Electron/43.8.13 Safari/537.36", true],
+    ["Chrome", "Mozilla/5.0 Chrome/150.0 Safari/537.36", false],
+    ["another Electron app", "Mozilla/5.0 OtherApp/1.0 Chrome/150.0 Electron/43.8.13 Safari/537.36", false],
+  ])("shows an audio warning on the watch page for %s", async (_browser, userAgent, showWarning) => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(userAgent);
+    window.history.pushState({}, "", "/watch/video-1");
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/api/videos/video-1")) {
+        return jsonResponse({
+          id: "video-1",
+          title: "Watch Me",
+          path: "watch-me.mp4",
+          durationSeconds: 120,
+          tags: [],
+        });
+      }
+      if (url.endsWith("/api/videos/video-1/resume")) {
+        return jsonResponse({ videoId: "video-1", positionSeconds: 0, updatedAt: null });
+      }
+      return jsonResponse({ error: "Unexpected request" }, { status: 404 });
+    }));
+
+    render(<App />);
+
+    await screen.findByLabelText("Video player");
+    const warning = screen.queryByText(/Audio may not play in VS Code's integrated browser/);
+    if (showWarning) {
+      expect(warning).toHaveTextContent("Open this page in a regular browser");
+    } else {
+      expect(warning).not.toBeInTheDocument();
+    }
+  });
+
   it("reports when an older backend does not provide the full file path", async () => {
     window.history.pushState({}, "", "/watch/video-old");
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {

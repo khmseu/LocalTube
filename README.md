@@ -94,6 +94,10 @@ The backend serves the built frontend assets in production mode.
 Open your browser at **<http://127.0.0.1:3000>**.
 Use Ctrl+C to stop the service.
 
+VS Code's integrated browser may not play video audio. When a watch page
+detects that browser, it shows a warning; open the same URL in a regular browser
+if audio is missing. Detection depends on the browser's user-agent string.
+
 Run only backend production server:
 
 ```bash

@@ -461,6 +461,16 @@ main {
   margin: 0.35rem 0;
 }
 
+.watch-browser-warning {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
 .watch-layout video {
   display: block;
   width: 100%;

@@ -64,6 +64,10 @@ const DEFAULT_SORT_MODE: CatalogSortMode = "alphabetical";
 const PAGE_SIZE_STORAGE_KEY = "localtube:browse-page-size";
 const DARK_MODE_STORAGE_KEY = "localtube:dark-mode";
 
+const isVSCodeBrowser = () =>
+  /(?:^|\s)Code(?: - (?:Insiders|OSS))?\/\S+/i.test(navigator.userAgent) &&
+  /(?:^|\s)Electron\/\S+/i.test(navigator.userAgent);
+
 const readPositiveNumber = (value: string | null, fallback: number): number => {
   if (!value) {
     return fallback;
@@ -752,6 +756,12 @@ const App = () => {
         ) : (
           <>
             <h1>{watchVideo.title}</h1>
+            {isVSCodeBrowser() ? (
+              <p className="watch-browser-warning">
+                Audio may not play in VS Code&apos;s integrated browser. Open this
+                page in a regular browser to hear sound.
+              </p>
+            ) : null}
             <video
               ref={videoRef}
               controls
