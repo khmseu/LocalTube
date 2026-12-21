@@ -88,3 +88,14 @@ The user realized they were using VS Code's internal browser and suspects it doe
 The integrated browser in this session reported a user-agent containing `Code/1.151.1` and `Electron/43.8.13`. The watch page now matches VS Code/Electron identifiers and displays a warning that audio may not play, advising users to open the page in a regular browser. User-agent detection is heuristic; other variants or future versions may differ.
 
 The frontend integration suite passed 19 tests, including positive VS Code/Insiders and negative Chrome/other Electron identifiers; frontend typecheck and production build also passed. After rebuilding, the warning was observed above the player in the actual integrated browser. No audible playback comparison in an external browser was performed, so the precise cause of the reported missing sound remains open.
+
+### KP-005 - Full path unavailable with an older backend build
+
+- Documented and event date: 2026-12-21.
+- Capture: current conversation and live API/build inspection.
+- Sources: current conversation, [backend source](../apps/backend/src/server.ts), [frontend source](../apps/frontend/src/App.tsx), running local API and compiled backend.
+- Related: REQ-002, DEC-002, Q-002; adds deployment status to KP-002.
+
+The user asked why the watch page reports an unavailable file path when the video itself plays. A live request for the current video returned a relative `path` but no `fullPath`, while a byte-range stream request succeeded. The stream can resolve its file server-side without sending the full path in the detail response. The current backend source returns `fullPath`, but the inspected compiled backend detail handler does not; the running API therefore behaves like the older build. The frontend shows its intended compatibility fallback when `fullPath` is missing.
+
+The previous turn rebuilt only the frontend. Rebuilding and restarting the backend should apply the source change, but this was not performed or verified during this question-only turn. The user should reload the page and verify the full path after restart.

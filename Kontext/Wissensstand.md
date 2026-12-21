@@ -37,6 +37,7 @@ LocalTube is a local video catalog and playback application. Its README describe
 ## Open questions and risks
 
 - Q-001: Is VS Code's internal browser responsible for the reported missing audio? The user suspects so, but audible playback in another browser and the exact cause remain unverified.
+- Q-002: The currently running backend omits the watch-page `fullPath` field. The checked backend build predates that field; rebuilding and restarting the server is needed to verify the current source behavior in the live app.
 - The earlier MIME-type explanation does not explain the sampled MP4 files: their streams already contain AAC audio. Symlinks encountered within roots are not followed; the user has not requested changing that behavior.
 
 ## Status and evidence
@@ -48,10 +49,11 @@ LocalTube is a local video catalog and playback application. Its README describe
 - Verified 2026-12-21: the targeted backend multi-root detail test, two frontend path/fallback tests, and workspace typecheck passed. Frontend tests used `NODE_OPTIONS=--no-experimental-webstorage` for Node 26 compatibility. No visual browser check was performed.
 - Verified 2026-12-21: the watch `<video>` has controls and no `muted` attribute; only browse previews are muted. The backend stream route sends the original file bytes with extension-based content type and byte-range support. `ffprobe` over the running HTTP stream found H.264 video plus AAC, 44.1 kHz, stereo audio in three sampled files. This is not a test of audible output on the user's device. Browser automation could not launch because the configured Chrome binary was unavailable.
 - Verified 2026-12-21: the actual integrated browser user-agent included `Code/1.151.1` and `Electron/43.8.13`; the rebuilt watch page displayed the warning there. Four mocked user-agent cases, all 19 frontend integration tests, frontend typecheck, and frontend production build passed. An actual external-browser playback comparison was not performed. User-agent matching is heuristic and can miss future variants.
+- Verified 2026-12-21: for the currently viewed video, the running detail API returned `path` but no `fullPath`, while a range request to the stream succeeded. The compiled backend detail handler also lacks `fullPath`, unlike the current source. No backend rebuild or restart was performed in this diagnostic turn (KP-005).
 
 ## Next steps
 
-For REQ-003, compare playback in a regular browser to confirm the user's hypothesis; if silence persists there, check browser/site/tab mute state and operating-system output device/volume. Do not change stream MIME types or add transcoding based only on current evidence. REQ-004 is implemented and the integrated-browser warning was observed. REQ-001 needs no implementation unless a specific missed directory or different symlink behavior is reported. REQ-002 is implemented and targeted tests passed.
+For REQ-002, rebuild and restart the running backend, then reload a watch page and verify its path (Q-002). For REQ-003, compare playback in a regular browser to confirm the user's hypothesis; if silence persists there, check browser/site/tab mute state and operating-system output device/volume. Do not change stream MIME types or add transcoding based only on current evidence. REQ-004 is implemented and the integrated-browser warning was observed. REQ-001 needs no implementation unless a specific missed directory or different symlink behavior is reported.
 
 ## Resumption
 
